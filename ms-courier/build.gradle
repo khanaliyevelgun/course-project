@@ -1,0 +1,8 @@
+bootJar {
+    archiveFileName = "ms-courier.jar"
+}
+
+// No service-specific dependencies: web, JPA, AMQP, security, validation and
+// springdoc all come from the shared block in the root build.gradle.
+dependencies {
+}

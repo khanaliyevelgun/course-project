@@ -1,0 +1,6 @@
+bootJar {
+    archiveFileName = "ms-notification.jar"
+}
+
+dependencies {
+}

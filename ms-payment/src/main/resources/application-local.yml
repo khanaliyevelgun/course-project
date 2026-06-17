@@ -1,0 +1,55 @@
+server:
+  port: 8084
+
+spring:
+  datasource:
+    type: com.zaxxer.hikari.HikariDataSource
+    url: jdbc:mysql://${DB_HOST:localhost}:${DB_PORT:3306}/payment_db?createDatabaseIfNotExist=true
+    username: ${DB_USERNAME:root}
+    password: ${DB_PASSWORD:password}
+    driver-class-name: com.mysql.cj.jdbc.Driver
+    hikari:
+      pool-name: payment-db-pool
+      minimum-idle: 3
+      maximum-pool-size: 10
+      connection-timeout: 5000
+
+  jpa:
+    open-in-view: false
+    show-sql: true
+    hibernate:
+      ddl-auto: validate
+    properties:
+      hibernate:
+        jdbc:
+          time_zone: UTC
+
+  liquibase:
+    enabled: true
+    change-log: classpath:liquibase/payment-changelog-master.yml
+    database-change-log-table: database_changelog
+    database-change-log-lock-table: database_changelog_lock
+
+  rabbitmq:
+    host: ${RABBITMQ_HOST:localhost}
+    port: ${RABBITMQ_PORT:5672}
+    username: ${RABBITMQ_USER:guest}
+    password: ${RABBITMQ_PASS:guest}
+    listener:
+      simple:
+        acknowledge-mode: auto
+        default-requeue-rejected: false
+        retry:
+          enabled: true
+          max-attempts: 3
+          initial-interval: 2s
+          multiplier: 2.0
+
+# Must be the SAME secret as ms-user (and the other services) so JWT signatures verify
+security:
+  jwt:
+    secret: ${JWT_SECRET:ZEdocGN5QnBjeUIwYUdVZ2MyVmpjbVYwSUd0bGVTQm1iM1FnZEdobElHOTFjaUJsWkhWd2J5QmhjSEJzYVdOaGRHbHZiaUJwYmlCbmFTQm5jbTkxY0E5}
+
+# Courier's share of each delivery fee (0.80 = 80%). Used in 3b to compute earnings.
+payment:
+  earning-rate: 0.80

@@ -1,0 +1,59 @@
+server:
+  port: 8083
+
+spring:
+  cloud:
+    openfeign:
+      client:
+        config:
+          courier-service:
+            connect-timeout: 2000   # ms to open the TCP connection to Courier
+            read-timeout: 2000      # ms to wait for Courier's response before failing
+  datasource:
+    type: com.zaxxer.hikari.HikariDataSource
+    url: jdbc:mysql://${DB_HOST:localhost}:${DB_PORT:3306}/order_db?createDatabaseIfNotExist=true
+    username: ${DB_USERNAME:root}
+    password: ${DB_PASSWORD:password}
+    driver-class-name: com.mysql.cj.jdbc.Driver
+    hikari:
+      pool-name: order-db-pool
+      minimum-idle: 3
+      maximum-pool-size: 10
+      connection-timeout: 5000
+
+  jpa:
+    open-in-view: false
+    show-sql: true
+    hibernate:
+      ddl-auto: validate
+    properties:
+      hibernate:
+        jdbc:
+          time_zone: UTC
+
+  liquibase:
+    enabled: true
+    change-log: classpath:liquibase/order-changelog-master.yml
+    database-change-log-table: database_changelog
+    database-change-log-lock-table: database_changelog_lock
+
+  rabbitmq:
+    host: ${RABBITMQ_HOST:localhost}
+    port: ${RABBITMQ_PORT:5672}
+    username: ${RABBITMQ_USER:guest}
+    password: ${RABBITMQ_PASS:guest}
+
+# Where to reach the Courier service (synchronous Feign call during order creation)
+feign:
+  courier-service:
+    url: ${COURIER_SERVICE_URL:http://localhost:8082}
+
+security:
+  jwt:
+    secret: ${JWT_SECRET:ZEdocGN5QnBjeUIwYUdVZ2MyVmpjbVYwSUd0bGVTQm1iM1FnZEdobElHOTFjaUJsWkhWd2J5QmhjSEJzYVdOaGRHbHZiaUJwYmlCbmFTQm5jbTkxY0E5}
+
+# Delivery pricing tariff: baseFee + perKm * distanceKm, floored at minPrice
+pricing:
+  base-fee: 2.50
+  per-km: 0.90
+  min-price: 3.00

@@ -1,0 +1,10 @@
+spring:
+  profiles:
+    active: ${ACTIVE_PROFILE:local}
+
+springdoc:
+  swagger-ui:
+    path: /swagger
+    persistAuthorization: true
+    try-it-out-enabled: true
+    enabled: true

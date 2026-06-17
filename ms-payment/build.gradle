@@ -1,0 +1,5 @@
+bootJar {
+    archiveFileName = "ms-payment.jar"
+}
+
+dependencies {}

@@ -1,0 +1,42 @@
+server:
+  port: 8081
+
+spring:
+  datasource:
+    type: com.zaxxer.hikari.HikariDataSource
+    url: jdbc:mysql://${DB_HOST:localhost}:${DB_PORT:3306}/user_db?createDatabaseIfNotExist=true
+    username: ${DB_USERNAME:root}
+    password: ${DB_PASSWORD:password}
+    driver-class-name: com.mysql.cj.jdbc.Driver
+    hikari:
+      pool-name: user-db-pool
+      minimum-idle: 3
+      maximum-pool-size: 20
+      idle-timeout: 60000
+      max-lifetime: 1800000
+      connection-timeout: 5000
+
+  jpa:
+    open-in-view: false
+    show-sql: true
+    hibernate:
+      ddl-auto: validate
+    properties:
+      hibernate:
+        format_sql: false
+        jdbc:
+          time_zone: UTC
+
+  liquibase:
+    enabled: true
+    change-log: classpath:liquibase/user-changelog-master.yml
+    database-change-log-table: database_changelog
+    database-change-log-lock-table: database_changelog_lock
+
+security:
+  jwt:
+    secret: ${JWT_SECRET}
+    access-token:
+      expiration: ${ACCESS_EXPIRATION:900000}
+    refresh-token:
+      expiration: ${REFRESH_EXPIRATION:604800000}

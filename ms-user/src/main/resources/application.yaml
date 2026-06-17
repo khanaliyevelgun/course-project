@@ -1,0 +1,14 @@
+spring:
+  profiles:
+    active: ${ACTIVE_PROFILE:local}
+
+springdoc:
+  swagger-ui:
+    path: /swagger
+    tags-sorter: alpha
+    operations-sorter: method
+    display-request-duration: true
+    persistAuthorization: true
+    try-it-out-enabled: true
+    enabled: true
+    filter: true

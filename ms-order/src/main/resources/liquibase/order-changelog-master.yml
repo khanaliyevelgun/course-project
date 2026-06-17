@@ -1,0 +1,4 @@
+databaseChangeLog:
+  - includeAll:
+      path: liquibase/v1.0/
+      relativeToChangelogFile: false

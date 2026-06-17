@@ -1,0 +1,13 @@
+server:
+  port: 8085
+
+spring:
+  rabbitmq:
+    host: ${RABBITMQ_HOST}
+    port: ${RABBITMQ_PORT:5672}
+    username: ${RABBITMQ_USER}
+    password: ${RABBITMQ_PASS}
+
+security:
+  jwt:
+    secret: ${JWT_SECRET}
