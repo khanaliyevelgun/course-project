@@ -45,11 +45,9 @@ spring:
           initial-interval: 2s
           multiplier: 2.0
 
-# Must be the SAME secret as ms-user (and the other services) so JWT signatures verify
 security:
   jwt:
     secret: ${JWT_SECRET:ZEdocGN5QnBjeUIwYUdVZ2MyVmpjbVYwSUd0bGVTQm1iM1FnZEdobElHOTFjaUJsWkhWd2J5QmhjSEJzYVdOaGRHbHZiaUJwYmlCbmFTQm5jbTkxY0E5}
 
-# Courier's share of each delivery fee (0.80 = 80%). Used in 3b to compute earnings.
 payment:
   earning-rate: 0.80

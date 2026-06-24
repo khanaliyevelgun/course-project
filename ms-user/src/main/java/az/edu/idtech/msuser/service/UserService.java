@@ -16,7 +16,7 @@ public class UserService {
     private final UserMapper userMapper;
 
     @Transactional(readOnly = true)
-    public UserResponse getByEmail(String email) {
+    public UserResponse getCurrentUser(String email) {
         return userRepository.findByEmail(email)
                 .map(userMapper::toResponse)
                 .orElseThrow(() -> new ResourceNotFoundException("User not found: " + email));

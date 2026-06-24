@@ -1,9 +1,9 @@
 package az.edu.idtech.mscourier.exception;
 
-import java.time.LocalDateTime;
+import java.time.Instant;
 
 public record ApiError(
-        LocalDateTime timestamp,
+        Instant timestamp,
         int status,
         String error,
         String message,

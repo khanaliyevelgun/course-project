@@ -38,12 +38,12 @@ spring:
     listener:
       simple:
         acknowledge-mode: auto
-        default-requeue-rejected: false   # don't loop a failing message; dead-letter it
+        default-requeue-rejected: false
         retry:
           enabled: true
-          max-attempts: 3                 # try a handler 3x before giving up to the DLQ
+          max-attempts: 3
           initial-interval: 2s
-          multiplier: 2.0                 # 2s, 4s backoff between attempts
+          multiplier: 2.0
 
 security:
   jwt:

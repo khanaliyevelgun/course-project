@@ -1,0 +1,80 @@
+server:
+  port: 8083
+
+spring:
+  cloud:
+    openfeign:
+      client:
+        config:
+          courier-service:
+            connect-timeout: 2000
+            read-timeout: 2000
+  datasource:
+    type: com.zaxxer.hikari.HikariDataSource
+    url: jdbc:mysql://${DB_HOST}:${DB_PORT}/${DB_NAME}?createDatabaseIfNotExist=true
+    username: ${DB_USERNAME}
+    password: ${DB_PASSWORD}
+    driver-class-name: com.mysql.cj.jdbc.Driver
+    hikari:
+      pool-name: order-db-pool
+      minimum-idle: 5
+      maximum-pool-size: 30
+      idle-timeout: 60000
+      max-lifetime: 1800000
+      connection-timeout: 5000
+
+  jpa:
+    open-in-view: false
+    show-sql: false
+    hibernate:
+      ddl-auto: validate
+    properties:
+      hibernate:
+        format_sql: false
+        jdbc:
+          time_zone: UTC
+
+  liquibase:
+    enabled: true
+    change-log: classpath:liquibase/order-changelog-master.yml
+    database-change-log-table: database_changelog
+    database-change-log-lock-table: database_changelog_lock
+
+  rabbitmq:
+    host: ${RABBITMQ_HOST}
+    port: ${RABBITMQ_PORT:5672}
+    username: ${RABBITMQ_USER}
+    password: ${RABBITMQ_PASS}
+
+feign:
+  courier-service:
+    url: ${COURIER_SERVICE_URL}
+
+security:
+  jwt:
+    secret: ${JWT_SECRET}
+
+pricing:
+  base-fee: ${PRICING_BASE_FEE:2.50}
+  per-km: ${PRICING_PER_KM:0.90}
+  min-price: ${PRICING_MIN_PRICE:3.00}
+
+outbox:
+  poll-interval-ms: ${OUTBOX_POLL_MS:5000}
+
+resilience4j:
+  circuitbreaker:
+    instances:
+      courier:
+        sliding-window-size: 10
+        minimum-number-of-calls: 5
+        failure-rate-threshold: 50
+        wait-duration-in-open-state: 10s
+        permitted-number-of-calls-in-half-open-state: 3
+  retry:
+    instances:
+      courier:
+        max-attempts: 3
+        wait-duration: 500ms
+        retry-exceptions:
+          - feign.FeignException

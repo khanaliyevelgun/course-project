@@ -10,10 +10,14 @@ import az.edu.idtech.mscourier.model.enumeration.CourierStatus;
 import az.edu.idtech.mscourier.repository.CourierRepository;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.util.List;
+import static az.edu.idtech.mscourier.model.constants.ExceptionMessages.*;
+import static az.edu.idtech.mscourier.model.enumeration.CourierStatus.BUSY;
+import static az.edu.idtech.mscourier.model.enumeration.CourierStatus.FREE;
 
 @Slf4j
 @Service
@@ -23,51 +27,51 @@ public class CourierService {
     private final CourierRepository courierRepository;
     private final CourierMapper courierMapper;
 
-    @Transactional
     public CourierResponse create(CreateCourierRequest request) {
         if (courierRepository.existsByPhone(request.phone())) {
-            throw new ConflictException("A courier with phone " + request.phone() + " already exists");
+            throw new ConflictException(COURIER_PHONE_ALREADY_EXISTS.formatted(request.phone()));
         }
         CourierEntity entity = CourierEntity.builder()
                 .fullName(request.fullName())
                 .phone(request.phone())
                 .vehicleType(request.vehicleType())
                 .userId(request.userId())
-                .status(CourierStatus.FREE)
+                .status(FREE)
                 .build();
         return courierMapper.toResponse(courierRepository.save(entity));
     }
 
     @Transactional(readOnly = true)
-    public List<CourierResponse> getAll() {
-        return courierRepository.findAll().stream().map(courierMapper::toResponse).toList();
+    public Page<CourierResponse> getAll(Pageable pageable) {
+        return courierRepository.findAll(pageable)
+                .map(courierMapper::toResponse);
     }
 
     @Transactional(readOnly = true)
     public CourierResponse getById(Long id) {
-        return courierMapper.toResponse(getEntityOrThrow(id));
+        return courierMapper.toResponse(fetchEntity(id));
     }
 
     @Transactional
     public CourierResponse updateStatus(Long id, CourierStatus status) {
-        CourierEntity entity = getEntityOrThrow(id);
+        CourierEntity entity = fetchEntity(id);
         entity.setStatus(status);
-        return courierMapper.toResponse(courierRepository.save(entity));
+        return courierMapper.toResponse(entity);
     }
 
     @Transactional
     public CourierResponse findAvailable() {
-        CourierEntity courier = courierRepository.findFirstByStatusOrderByIdAsc(CourierStatus.FREE)
-                .orElseThrow(() -> new ResourceNotFoundException("No available courier"));
+        CourierEntity courier = courierRepository.findFirstAvailable()
+                .orElseThrow(() -> new ResourceNotFoundException(NO_AVAILABLE_COURIER));
+        courier.setStatus(CourierStatus.BUSY);
         return courierMapper.toResponse(courier);
     }
-
 
     @Transactional
     public void markBusy(Long courierId) {
         courierRepository.findById(courierId).ifPresentOrElse(
                 c -> {
-                    c.setStatus(CourierStatus.BUSY);
+                    c.setStatus(BUSY);
                     courierRepository.save(c);
                     log.info("Courier {} -> BUSY", courierId);
                 },
@@ -78,15 +82,15 @@ public class CourierService {
     public void markFree(Long courierId) {
         courierRepository.findById(courierId).ifPresentOrElse(
                 c -> {
-                    c.setStatus(CourierStatus.FREE);
+                    c.setStatus(FREE);
                     courierRepository.save(c);
                     log.info("Courier {} -> FREE", courierId);
                 },
                 () -> log.warn("ORDER_DELIVERED referenced unknown courier {}", courierId));
     }
 
-    private CourierEntity getEntityOrThrow(Long id) {
+    private CourierEntity fetchEntity(Long id) {
         return courierRepository.findById(id)
-                .orElseThrow(() -> new ResourceNotFoundException("Courier not found: " + id));
+                .orElseThrow(() -> new ResourceNotFoundException(COURIER_NOT_FOUND.formatted(id)));
     }
 }

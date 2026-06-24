@@ -25,11 +25,9 @@ public class PaymentEntity extends AuditableEntity {
     @Column(name = "courier_id", nullable = false)
     private Long courierId;
 
-    /** The delivery fee charged for the order (copied from the order's price). */
     @Column(nullable = false, precision = 10, scale = 2)
     private BigDecimal amount;
 
-    /** The courier's cut of the amount. Null until the order is delivered. */
     @Column(precision = 10, scale = 2)
     private BigDecimal earning;
 

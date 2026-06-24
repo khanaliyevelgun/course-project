@@ -32,6 +32,6 @@ public class CourierEntity extends AuditableEntity {
     @Column(nullable = false, length = 20)
     private CourierStatus status;
 
-    @Column(name = "user_id")
+    @Column(name = "user_id",nullable = false)
     private Long userId;
 }

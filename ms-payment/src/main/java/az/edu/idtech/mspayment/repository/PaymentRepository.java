@@ -8,9 +8,9 @@ import java.util.Optional;
 
 public interface PaymentRepository extends JpaRepository<PaymentEntity, Long> {
 
-    Optional<PaymentEntity> findByOrderId(Long orderId);   // used for idempotency + completion
+    Optional<PaymentEntity> findByOrderId(Long orderId);
 
     boolean existsByOrderId(Long orderId);
 
-    List<PaymentEntity> findByCourierIdOrderByIdDesc(Long courierId);   // payment history
+    List<PaymentEntity> findByCourierIdOrderByIdDesc(Long courierId);
 }

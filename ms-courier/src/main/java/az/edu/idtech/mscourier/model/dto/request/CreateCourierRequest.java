@@ -17,6 +17,7 @@ public record CreateCourierRequest(
         @NotNull(message = "vehicleType is required")
         VehicleType vehicleType,
 
+        @NotNull(message = "userId is required")
         Long userId
 ) {
 }

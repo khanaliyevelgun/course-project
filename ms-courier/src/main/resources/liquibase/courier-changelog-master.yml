@@ -1,0 +1,4 @@
+databaseChangeLog:
+  - include:
+      file: liquibase/v1.0/01-create-couriers-table.yml
+      relativeToChangelogFile: false

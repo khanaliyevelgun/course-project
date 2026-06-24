@@ -3,7 +3,7 @@ package az.edu.idtech.mscourier.model.dto.response;
 import az.edu.idtech.mscourier.model.enumeration.CourierStatus;
 import az.edu.idtech.mscourier.model.enumeration.VehicleType;
 
-import java.time.LocalDateTime;
+import java.time.Instant;
 
 public record CourierResponse(
         String fullName,
@@ -11,7 +11,7 @@ public record CourierResponse(
         VehicleType vehicleType,
         CourierStatus status,
         Long userId,
-        LocalDateTime createdAt,
-        LocalDateTime updatedAt
+        Instant createdAt,
+        Instant updatedAt
 ) {
 }

@@ -1,4 +1,8 @@
 databaseChangeLog:
-  - includeAll:
-      path: liquibase/v1.0/
+  - include:
+      file: liquibase/v1.0/01-create-payments-table.yml
+      relativeToChangelogFile: false
+
+  - include:
+      file: liquibase/v1.0/02-create-courier-balances-table.yml
       relativeToChangelogFile: false
