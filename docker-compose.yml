@@ -1,4 +1,24 @@
-version: '3.8'
+x-service-defaults: &service-defaults
+  restart: always
+  networks:
+    - delivery_network
+  depends_on:
+    mysql:
+      condition: service_healthy
+    rabbitmq:
+      condition: service_healthy
+
+x-service-env: &service-env
+  ACTIVE_PROFILE: prod
+  DB_HOST: mysql
+  DB_PORT: 3306
+  DB_USERNAME: root
+  DB_PASSWORD: ${MYSQL_ROOT_PASSWORD:-password}
+  RABBITMQ_HOST: rabbitmq
+  RABBITMQ_PORT: 5672
+  RABBITMQ_USER: ${RABBITMQ_DEFAULT_USER:-guest}
+  RABBITMQ_PASS: ${RABBITMQ_DEFAULT_PASS:-guest}
+  JWT_SECRET: ${JWT_SECRET:-ZEdocGN5QnBjeUIwYUdVZ2MyVmpjbVYwSUd0bGVTQm1iM1FnZEdobElHOTFjaUJsWkhWd2J5QmhjSEJzYVdOaGRHbHZiaUJwYmlCbmFTQm5jbTkxY0E5}
 
 services:
 
@@ -8,11 +28,17 @@ services:
     ports:
       - '3308:3306'
     environment:
-      MYSQL_ROOT_PASSWORD: 'password'
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:-password}
     networks:
       - delivery_network
     volumes:
       - mysql_data:/var/lib/mysql
+    healthcheck:
+      test: ['CMD', 'mysqladmin', 'ping', '-h', 'localhost', '-p${MYSQL_ROOT_PASSWORD:-password}']
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 30s
 
   rabbitmq:
     image: rabbitmq:3.13-management
@@ -21,10 +47,79 @@ services:
       - '5672:5672'
       - '15672:15672'
     environment:
-      RABBITMQ_DEFAULT_USER: guest
-      RABBITMQ_DEFAULT_PASS: guest
+      RABBITMQ_DEFAULT_USER: ${RABBITMQ_DEFAULT_USER:-guest}
+      RABBITMQ_DEFAULT_PASS: ${RABBITMQ_DEFAULT_PASS:-guest}
     networks:
       - delivery_network
+    healthcheck:
+      test: ['CMD', 'rabbitmq-diagnostics', '-q', 'check_running']
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 30s
+
+  ms-user:
+    <<: *service-defaults
+    build:
+      context: ./ms-user
+    image: delivery/ms-user:1.0
+    ports:
+      - '8081:8081'
+    environment:
+      <<: *service-env
+      DB_NAME: user_db
+      ACCESS_EXPIRATION: 900000
+      REFRESH_EXPIRATION: 604800000
+
+  ms-courier:
+    <<: *service-defaults
+    build:
+      context: ./ms-courier
+    image: delivery/ms-courier:1.0
+    ports:
+      - '8082:8082'
+    environment:
+      <<: *service-env
+      DB_NAME: courier_db
+
+  ms-order:
+    <<: *service-defaults
+    build:
+      context: ./ms-order
+    image: delivery/ms-order:1.0
+    ports:
+      - '8083:8083'
+    environment:
+      <<: *service-env
+      DB_NAME: order_db
+      COURIER_SERVICE_URL: http://ms-courier:8082
+      PRICING_BASE_FEE: '2.50'
+      PRICING_PER_KM: '0.90'
+      PRICING_MIN_PRICE: '3.00'
+      OUTBOX_POLL_MS: 5000
+
+  ms-payment:
+    <<: *service-defaults
+    build:
+      context: ./ms-payment
+    image: delivery/ms-payment:1.0
+    ports:
+      - '8084:8084'
+    environment:
+      <<: *service-env
+      DB_NAME: payment_db
+      PAYMENT_EARNING_RATE: '0.80'
+
+  ms-notification:
+    <<: *service-defaults
+    build:
+      context: ./ms-notification
+    image: delivery/ms-notification:1.0
+    ports:
+      - '8085:8085'
+    environment:
+      <<: *service-env
+      DB_NAME: notification_db
 
 volumes:
   mysql_data: {}

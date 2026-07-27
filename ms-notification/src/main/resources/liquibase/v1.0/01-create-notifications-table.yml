@@ -1,0 +1,88 @@
+databaseChangeLog:
+  - changeSet:
+      id: 01-create-notifications-table
+      author: elgun
+      changes:
+        - createTable:
+            tableName: notifications
+            columns:
+              - column:
+                  name: id
+                  type: BIGINT
+                  autoIncrement: true
+                  constraints:
+                    nullable: false
+                    primaryKey: true
+
+              - column:
+                  name: recipient
+                  type: VARCHAR(255)
+                  constraints:
+                    nullable: false
+
+              - column:
+                  name: type
+                  type: VARCHAR(30)
+                  constraints:
+                    nullable: false
+
+              - column:
+                  name: order_id
+                  type: BIGINT
+                  constraints:
+                    nullable: false
+
+              - column:
+                  name: subject
+                  type: VARCHAR(150)
+                  constraints:
+                    nullable: false
+
+              - column:
+                  name: body
+                  type: VARCHAR(500)
+                  constraints:
+                    nullable: false
+
+              - column:
+                  name: is_read
+                  type: BIT
+                  defaultValueBoolean: false
+                  constraints:
+                    nullable: false
+
+              - column:
+                  name: created_at
+                  type: DATETIME(6)
+
+              - column:
+                  name: updated_at
+                  type: DATETIME(6)
+
+              - column:
+                  name: created_by
+                  type: VARCHAR(255)
+
+              - column:
+                  name: updated_by
+                  type: VARCHAR(255)
+
+  - changeSet:
+      id: 02-index-notifications-recipient
+      author: elgun
+      changes:
+        - createIndex:
+            tableName: notifications
+            indexName: idx_notifications_recipient
+            columns:
+              - column:
+                  name: recipient
+
+  - changeSet:
+      id: 03-unique-notifications-order-type
+      author: elgun
+      changes:
+        - addUniqueConstraint:
+            tableName: notifications
+            constraintName: uk_notifications_order_type
+            columnNames: order_id, type
