@@ -2,6 +2,7 @@ package az.edu.idtech.mscourier.messaging;
 
 import az.edu.idtech.mscourier.messaging.event.OrderAssignedEvent;
 import az.edu.idtech.mscourier.messaging.event.OrderDeliveredEvent;
+import az.edu.idtech.mscourier.messaging.event.OrderRejectedEvent;
 import az.edu.idtech.mscourier.service.CourierService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -24,6 +25,16 @@ public class OrderEventListener {
     @RabbitListener(queues = RabbitMqConfig.Q_ORDER_DELIVERED)
     public void onOrderDelivered(OrderDeliveredEvent event) {
         log.info("Received ORDER_DELIVERED for order {} -> courier {}", event.orderId(), event.courierId());
+        courierService.markFree(event.courierId());
+    }
+
+    @RabbitListener(queues = RabbitMqConfig.Q_ORDER_REJECTED)
+    public void onOrderRejected(OrderRejectedEvent event) {
+        if (event.courierId() == null) {
+            log.info("Received ORDER_REJECTED for unassigned order {}", event.orderId());
+            return;
+        }
+        log.info("Received ORDER_REJECTED for order {} -> courier {}", event.orderId(), event.courierId());
         courierService.markFree(event.courierId());
     }
 }

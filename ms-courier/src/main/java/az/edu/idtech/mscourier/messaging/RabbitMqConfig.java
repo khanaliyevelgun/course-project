@@ -25,11 +25,14 @@ public class RabbitMqConfig {
 
     public static final String RK_ORDER_ASSIGNED  = "order.assigned";
     public static final String RK_ORDER_DELIVERED = "order.delivered";
+    public static final String RK_ORDER_REJECTED  = "order.rejected";
 
     public static final String Q_ORDER_ASSIGNED  = "courier.order-assigned.queue";
     public static final String Q_ORDER_DELIVERED = "courier.order-delivered.queue";
     public static final String DLQ_ORDER_ASSIGNED  = "courier.order-assigned.dlq";
+    public static final String Q_ORDER_REJECTED  = "courier.order-rejected.queue";
     public static final String DLQ_ORDER_DELIVERED = "courier.order-delivered.dlq";
+    public static final String DLQ_ORDER_REJECTED  = "courier.order-rejected.dlq";
 
     @Bean
     public TopicExchange deliveryExchange() {
@@ -59,6 +62,11 @@ public class RabbitMqConfig {
     }
 
     @Bean
+    public Queue orderRejectedQueue() {
+        return workQueue(Q_ORDER_REJECTED);
+    }
+
+    @Bean
     public Queue orderAssignedDlq() {
         return QueueBuilder.durable(DLQ_ORDER_ASSIGNED).build();
     }
@@ -66,6 +74,11 @@ public class RabbitMqConfig {
     @Bean
     public Queue orderDeliveredDlq() {
         return QueueBuilder.durable(DLQ_ORDER_DELIVERED).build();
+    }
+
+    @Bean
+    public Queue orderRejectedDlq() {
+        return QueueBuilder.durable(DLQ_ORDER_REJECTED).build();
     }
 
     @Bean
@@ -79,6 +92,11 @@ public class RabbitMqConfig {
     }
 
     @Bean
+    public Binding bindRejected() {
+        return BindingBuilder.bind(orderRejectedQueue()).to(deliveryExchange()).with(RK_ORDER_REJECTED);
+    }
+
+    @Bean
     public Binding bindAssignedDlq() {
         return BindingBuilder.bind(orderAssignedDlq()).to(deadLetterExchange()).with(Q_ORDER_ASSIGNED);
     }
@@ -86,6 +104,11 @@ public class RabbitMqConfig {
     @Bean
     public Binding bindDeliveredDlq() {
         return BindingBuilder.bind(orderDeliveredDlq()).to(deadLetterExchange()).with(Q_ORDER_DELIVERED);
+    }
+
+    @Bean
+    public Binding bindRejectedDlq() {
+        return BindingBuilder.bind(orderRejectedDlq()).to(deadLetterExchange()).with(Q_ORDER_REJECTED);
     }
 
     @Bean

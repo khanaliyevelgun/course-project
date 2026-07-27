@@ -5,6 +5,7 @@ public final class ExceptionMessages {
     private ExceptionMessages() {}
 
     public static final String UNEXPECTED_ERROR = "Unexpected error";
+    public static final String MALFORMED_REQUEST = "Request body is malformed or contains invalid values";
     public static final String INVALID_CREDENTIALS_OR_TOKEN = "Invalid credentials or token";
     public static final String EMAIL_IN_USE = "Email already in use: %s";
     public static final String USERNAME_TAKEN = "Username already taken: %s";

@@ -1,0 +1,31 @@
+spring:
+  datasource:
+    url: jdbc:h2:mem:user_test;MODE=MySQL;DB_CLOSE_DELAY=-1
+    driver-class-name: org.h2.Driver
+    username: sa
+    password: ''
+
+  jpa:
+    open-in-view: false
+    show-sql: false
+    hibernate:
+      ddl-auto: create-drop
+    properties:
+      hibernate:
+        dialect: org.hibernate.dialect.H2Dialect
+
+  liquibase:
+    enabled: false
+
+  rabbitmq:
+    listener:
+      simple:
+        auto-startup: false
+
+security:
+  jwt:
+    secret: dGVzdC1vbmx5LXNpZ25pbmcta2V5LWZvci11bml0LXRlc3RzLXBsZWFzZS1kby1ub3QtdXNl
+    access-token:
+      expiration: 900000
+    refresh-token:
+      expiration: 604800000
