@@ -37,6 +37,7 @@ allprojects {
         implementation "org.springdoc:springdoc-openapi-starter-webmvc-ui:${openApiVersion}"
         implementation "org.codehaus.janino:janino:${janinoVersion}"
         implementation 'org.springframework.boot:spring-boot-starter-security'
+        implementation 'org.springframework.boot:spring-boot-starter-actuator'
         implementation "io.jsonwebtoken:jjwt-api:${jjwtVersion}"
         runtimeOnly "io.jsonwebtoken:jjwt-impl:${jjwtVersion}"
         runtimeOnly "io.jsonwebtoken:jjwt-jackson:${jjwtVersion}"
@@ -46,6 +47,8 @@ allprojects {
         annotationProcessor "org.mapstruct:mapstruct-processor:${mapStructVersion}"
 
         testImplementation 'org.springframework.boot:spring-boot-starter-test'
+        testImplementation 'org.springframework.security:spring-security-test'
+        testRuntimeOnly 'com.h2database:h2'
     }
 
     dependencyManagement {
@@ -53,4 +56,16 @@ allprojects {
             mavenBom "org.springframework.cloud:spring-cloud-dependencies:${springCloudVersion}"
         }
     }
+
+    tasks.withType(Test).configureEach {
+        useJUnitPlatform()
+    }
+}
+
+bootJar {
+    enabled = false
+}
+
+jar {
+    enabled = false
 }

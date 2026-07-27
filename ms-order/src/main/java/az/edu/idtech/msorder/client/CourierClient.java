@@ -7,6 +7,6 @@ import org.springframework.web.bind.annotation.GetMapping;
 @FeignClient(name = "courier-service", url = "${feign.courier-service.url}")
 public interface CourierClient {
 
-    @GetMapping("/couriers/internal/available")
+    @GetMapping("/api/v1/couriers/internal/available")
     CourierDto getAvailableCourier();
 }

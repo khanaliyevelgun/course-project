@@ -72,3 +72,22 @@ databaseChangeLog:
 
   - changeSet:
       id: 02-index-orders-customer-email
+      author: elgun
+      changes:
+        - createIndex:
+            tableName: orders
+            indexName: idx_orders_customer_email
+            columns:
+              - column:
+                  name: customer_email
+
+  - changeSet:
+      id: 03-index-orders-courier-id
+      author: elgun
+      changes:
+        - createIndex:
+            tableName: orders
+            indexName: idx_orders_courier_id
+            columns:
+              - column:
+                  name: courier_id

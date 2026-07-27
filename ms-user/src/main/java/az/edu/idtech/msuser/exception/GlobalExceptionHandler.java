@@ -2,6 +2,7 @@ package az.edu.idtech.msuser.exception;
 
 import jakarta.servlet.http.HttpServletRequest;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.converter.HttpMessageNotReadableException;
 import org.springframework.security.authentication.BadCredentialsException;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
@@ -14,6 +15,7 @@ import java.time.Instant;
 import java.util.stream.Collectors;
 
 import static az.edu.idtech.msuser.model.constants.ExceptionMessages.INVALID_CREDENTIALS_OR_TOKEN;
+import static az.edu.idtech.msuser.model.constants.ExceptionMessages.MALFORMED_REQUEST;
 import static az.edu.idtech.msuser.model.constants.ExceptionMessages.UNEXPECTED_ERROR;
 import static org.springframework.http.HttpStatus.BAD_REQUEST;
 import static org.springframework.http.HttpStatus.CONFLICT;
@@ -52,6 +54,12 @@ public class GlobalExceptionHandler {
                 .map(err -> err.getField() + ": " + err.getDefaultMessage())
                 .collect(Collectors.joining("; "));
         return build(BAD_REQUEST, message, request);
+    }
+
+    @ExceptionHandler(HttpMessageNotReadableException.class)
+    @ResponseStatus(BAD_REQUEST)
+    public ApiError handleUnreadableBody(HttpMessageNotReadableException ex, HttpServletRequest request) {
+        return build(BAD_REQUEST, MALFORMED_REQUEST, request);
     }
 
     @ExceptionHandler(Exception.class)

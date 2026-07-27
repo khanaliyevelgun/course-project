@@ -58,6 +58,7 @@ pricing:
 
 outbox:
   poll-interval-ms: 5000
+  batch-size: 50
 
 resilience4j:
   circuitbreaker:
@@ -75,3 +76,5 @@ resilience4j:
         wait-duration: 500ms
         retry-exceptions:
           - feign.FeignException
+        ignore-exceptions:
+          - feign.FeignException$NotFound

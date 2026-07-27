@@ -1,7 +1,6 @@
 package az.edu.idtech.mspayment.repository;
 
 import az.edu.idtech.mspayment.model.entity.CourierBalanceEntity;
-import jakarta.persistence.LockModeType;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Lock;
 
